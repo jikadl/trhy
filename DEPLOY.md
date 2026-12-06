@@ -21,10 +21,10 @@ Dokud tyto dvě hodnoty nejsou nastavené, Worker odmítá všechny požadavky n
 
 ## 3. Azure – aktualizační úloha
 ```
-az group create -n rg-trhy -l westeurope
+az group create -n rg-trhy -l germanywestcentral
 az acr create -g rg-trhy -n <acr> --sku Basic
 az acr build -r <acr> -t trhy-update:latest updater/
-az containerapp env create -g rg-trhy -n env-trhy -l westeurope
+az containerapp env create -g rg-trhy -n env-trhy -l germanywestcentral
 az containerapp job create -g rg-trhy -n trhy-update --environment env-trhy \
   --trigger-type Schedule --cron-expression "41 21 * * *" \
   --image <acr>.azurecr.io/trhy-update:latest --registry-server <acr>.azurecr.io \

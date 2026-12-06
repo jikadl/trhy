@@ -16,11 +16,11 @@
   "vars": {
     "ACCESS_TEAM": "lingering-limit-3d91",   // <tým>.cloudflareaccess.com
     "ACCESS_AUD": "ac0592c053ae288a41fc21776468cb9c46b8824564ff5acf881598636c4855b2",   // AUD tag aplikace trhy v Cloudflare Access
-    "AZ_TENANT": "",
-    "AZ_SUBSCRIPTION": "",
-    "AZ_RESOURCE_GROUP": "",
+    "AZ_TENANT": "5e16989d-1a8a-4f2d-aba2-a3b44aa2b677",
+    "AZ_SUBSCRIPTION": "495dbf74-b4a8-4ebc-8745-909dcc209d55",
+    "AZ_RESOURCE_GROUP": "rg-trhy",
     "AZ_JOB": "trhy-update",
-    "AZ_IMAGE": ""              // např. <registry>.azurecr.io/trhy-update:latest
+    "AZ_IMAGE": "ghcr.io/jikadl/trhy-update:latest"              // např. <registry>.azurecr.io/trhy-update:latest
   }
   // Tajné hodnoty (wrangler secret put): AZ_CLIENT_ID, AZ_CLIENT_SECRET
 }
