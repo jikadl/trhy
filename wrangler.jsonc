@@ -14,8 +14,8 @@
   "preview_urls": false,
   "routes": [{ "pattern": "trhy.jkx.pro", "custom_domain": true }],
   "vars": {
-    "ACCESS_TEAM": "",          // <tým>.cloudflareaccess.com -> jen <tým>
-    "ACCESS_AUD": "",           // Application Audience (AUD) tag aplikace v Cloudflare Access
+    "ACCESS_TEAM": "lingering-limit-3d91",   // <tým>.cloudflareaccess.com
+    "ACCESS_AUD": "ac0592c053ae288a41fc21776468cb9c46b8824564ff5acf881598636c4855b2",   // AUD tag aplikace trhy v Cloudflare Access
     "AZ_TENANT": "",
     "AZ_SUBSCRIPTION": "",
     "AZ_RESOURCE_GROUP": "",
