@@ -21,9 +21,6 @@
     <a class="icon-btn" href="#sprava" title="Správa titulů" aria-label="Správa titulů">
       <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </a>
-    <button class="icon-btn" id="btnSettings" title="Nastavení" aria-label="Nastavení">
-      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-    </button>
   </header>
 
   <div class="live" id="live" hidden>
@@ -41,27 +38,5 @@
   </main>
 
   <main class="manage" id="viewManage" hidden></main>
-
-  <dialog id="dlgSettings">
-    <form method="dialog" class="dlg">
-      <h2>Nastavení</h2>
-      <label>GitHub token
-        <input type="password" id="setToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-      </label>
-      <p class="hint">Fine-grained token jen pro repozitář s daty. Oprávnění <b>Contents: Read and write</b>
-        (čtení dat, správa titulů) a <b>Actions: Read and write</b> (tlačítko aktualizace).
-        Pro pouhé prohlížení stačí <b>Contents: Read-only</b>. Token se ukládá jen v tomto prohlížeči.</p>
-      <label>Repozitář s daty
-        <input type="text" id="setRepo" spellcheck="false" placeholder="jikadl/trhy-data">
-      </label>
-      <div class="dlg-actions">
-        <button type="button" id="btnShare" class="btn">Odkaz do mobilu</button>
-        <span class="spacer"></span>
-        <button value="cancel" class="btn">Zrušit</button>
-        <button value="ok" class="btn primary" id="btnSaveSettings">Uložit</button>
-      </div>
-      <p class="hint" id="shareInfo" hidden></p>
-    </form>
-  </dialog>
 </body>
 </html>

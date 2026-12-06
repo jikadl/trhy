@@ -310,7 +310,7 @@ export class Sprava {
         return;
       }
       const text = JSON.stringify(this.draft, null, 2) + "\n";
-      const sha = await api.put("instruments.json", text, this.baseSha, "Úprava seznamu titulů");
+      const sha = await api.put("instruments.json", text, this.baseSha);
       this.baseSha = sha;
       this.zmeneno = false;
       await this.onUlozeno(klon(this.draft), sha);
@@ -318,8 +318,8 @@ export class Sprava {
       this.render();
     } catch (e) {
       btn.disabled = false;
-      this.zprava(e.status === 403 || e.status === 404
-        ? `Uložení se nepovedlo (${e.status}). Token potřebuje oprávnění <b>Contents: Read and write</b>.`
+      this.zprava(e.status === 409
+        ? "Seznam titulů se mezitím změnil. Obnovte stránku a změny proveďte znovu."
         : `Uložení se nepovedlo: ${esc(e.message)}`, "err");
     }
   }

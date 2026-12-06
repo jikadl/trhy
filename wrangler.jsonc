@@ -1,0 +1,27 @@
+{
+  "name": "trhy",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "r2_buckets": [
+    { "binding": "DATA", "bucket_name": "trhy-data" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Vlastní doménu doplňte (doména musí být v Cloudflare), např. "trhy.vase-domena.cz":
+  // "routes": [{ "pattern": "trhy.vase-domena.cz", "custom_domain": true }],
+  "vars": {
+    "ACCESS_TEAM": "",          // <tým>.cloudflareaccess.com -> jen <tým>
+    "ACCESS_AUD": "",           // Application Audience (AUD) tag aplikace v Cloudflare Access
+    "AZ_TENANT": "",
+    "AZ_SUBSCRIPTION": "",
+    "AZ_RESOURCE_GROUP": "",
+    "AZ_JOB": "trhy-update",
+    "AZ_IMAGE": ""              // např. <registry>.azurecr.io/trhy-update:latest
+  }
+  // Tajné hodnoty (wrangler secret put): AZ_CLIENT_ID, AZ_CLIENT_SECRET
+}

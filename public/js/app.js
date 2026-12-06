@@ -1,4 +1,4 @@
-// Trhy – přehled a grafy titulů ze soukromého repozitáře s daty.
+// Trhy – přehled a grafy titulů; data dodává API na stejné doméně.
 
 import { Api, ApiError } from "./api.js";
 import { Graf } from "./chart.js";
@@ -7,8 +7,6 @@ import {
   hodnota, zmenaAbs, zmenaHlavni, procenta, smer, datum, datumKratce, casRelativne, esc, jeSazba,
 } from "./format.js";
 
-const WORKFLOW = "update.yml";
-const VYCHOZI_REPO = "jikadl/trhy-data";
 const OBDOBI = ["1T", "1M", "3M", "6M", "YTD", "1R", "3R", "5R", "Max"];
 
 const $ = sel => document.querySelector(sel);
@@ -30,57 +28,6 @@ const S = {
   graf: null,
 };
 
-// ---------------------------------------------------------------- nastavení
-
-function nastaveni() {
-  return { token: ls.get("trhy.token", ""), repo: ls.get("trhy.repo", VYCHOZI_REPO) };
-}
-
-function importOdkazu() {
-  const m = /[#&]nastaveni=([^&]+)/.exec(location.hash);
-  if (!m) return;
-  try {
-    const n = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
-    if (n.token) ls.set("trhy.token", n.token);
-    if (n.repo) ls.set("trhy.repo", n.repo);
-    zprava("Nastavení z odkazu uloženo.", "ok", 4000);
-  } catch {
-    zprava("Odkaz s nastavením je poškozený.", "err");
-  }
-  history.replaceState(null, "", location.pathname + location.search);
-}
-
-function otevriNastaveni() {
-  const n = nastaveni();
-  $("#setToken").value = n.token;
-  $("#setRepo").value = n.repo;
-  $("#shareInfo").hidden = true;
-  $("#dlgSettings").showModal();
-}
-
-function initNastaveni() {
-  $("#btnSettings").addEventListener("click", otevriNastaveni);
-  $("#dlgSettings").addEventListener("close", () => {
-    if ($("#dlgSettings").returnValue !== "ok") return;
-    ls.set("trhy.token", $("#setToken").value.trim());
-    ls.set("trhy.repo", $("#setRepo").value.trim() || VYCHOZI_REPO);
-    start();
-  });
-  $("#btnShare").addEventListener("click", async () => {
-    const n = { token: $("#setToken").value.trim(), repo: $("#setRepo").value.trim() || VYCHOZI_REPO };
-    const kod = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(n)))));
-    const url = `${location.origin}${location.pathname}#nastaveni=${kod}`;
-    const info = $("#shareInfo");
-    info.hidden = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      info.textContent = "Odkaz zkopírován. Otevřete ho v mobilu – nastavení se uloží a z adresy hned zmizí. Obsahuje token, posílejte ho jen sobě.";
-    } catch {
-      info.textContent = url;
-    }
-  });
-}
-
 // ---------------------------------------------------------------- stav / zprávy
 
 let zpravaTimer = null;
@@ -96,11 +43,9 @@ function zprava(text, typ = "info", trvani = 0) {
 
 function chybaApi(e) {
   if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
-    return `GitHub odmítl přístup (${e.status}: ${esc(e.message)}). Zkontrolujte token v <a href="#" data-akce="nastaveni">nastavení</a>.`;
+    return `Přístup odmítnut (${e.status}). Obnovte stránku a přihlaste se znovu.`;
   }
-  if (e instanceof ApiError && e.status === 404) {
-    return `Repozitář nebo soubor nenalezen (${esc(e.message)}). Zkontrolujte název repozitáře a oprávnění tokenu.`;
-  }
+  if (e instanceof ApiError && e.status === 404) return `Soubor nenalezen (${esc(e.message)}).`;
   return `Chyba: ${esc(e.message || e)}`;
 }
 
@@ -485,15 +430,14 @@ async function aktualizujTed() {
   const btn = $("#btnRefresh");
   if (btn.classList.contains("spin")) return;
   try {
-    const pred = (await S.api.runs(WORKFLOW, 1))[0]?.id || 0;
-    await S.api.dispatch(WORKFLOW);
+    const spusteno = await S.api.dispatch();
     btn.classList.add("spin");
     zprava("Stahování dat spuštěno, obvykle trvá 2–4 minuty…", "info");
     const t0 = Date.now();
     clearInterval(sledovani);
     sledovani = setInterval(async () => {
       try {
-        const run = (await S.api.runs(WORKFLOW, 3)).find(r => r.id > pred);
+        const run = (await S.api.runs()).find(r => r.id === spusteno.id);
         if (run?.status === "completed") {
           clearInterval(sledovani);
           btn.classList.remove("spin");
@@ -501,7 +445,7 @@ async function aktualizujTed() {
             zprava("Data aktualizována.", "ok", 4000);
             await obnovData();
           } else {
-            zprava(`Stahování skončilo chybou (${esc(run.conclusion)}). <a href="${run.html_url}" target="_blank" rel="noopener">Detail v GitHub Actions</a>`, "err");
+            zprava(`Stahování skončilo chybou (${esc(run.conclusion || "neznámá")}). Podrobnosti jsou v protokolu úlohy v Azure.`, "err");
           }
         } else if (Date.now() - t0 > 15 * 60e3) {
           clearInterval(sledovani);
@@ -512,9 +456,7 @@ async function aktualizujTed() {
     }, 10000);
   } catch (e) {
     btn.classList.remove("spin");
-    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) {
-      zprava(`Spuštění aktualizace se nepovedlo (${e.status}). Token potřebuje oprávnění <b>Actions: Read and write</b>.`, "err");
-    } else zprava(chybaApi(e), "err");
+    zprava(chybaApi(e), "err");
   }
 }
 
@@ -567,13 +509,7 @@ function vykresli() {
 // ---------------------------------------------------------------- start
 
 async function start() {
-  const n = nastaveni();
-  if (!n.token) {
-    zprava(`Pro načtení dat zadejte GitHub token v <a href="#" data-akce="nastaveni">nastavení</a>.`, "warn");
-    $("#list").innerHTML = "";
-    return;
-  }
-  S.api = new Api(n.token, n.repo);
+  S.api = new Api();
   zprava("Načítám…", "info");
   try {
     await nactiZaklad();
@@ -584,12 +520,6 @@ async function start() {
   }
 }
 
-importOdkazu();
-initNastaveni();
-document.addEventListener("click", e => {
-  const a = e.target.closest("[data-akce='nastaveni']");
-  if (a) { e.preventDefault(); otevriNastaveni(); }
-});
 $("#list").addEventListener("click", e => {
   const b = e.target.closest("button[data-spark]");
   if (!b) return;
@@ -597,11 +527,8 @@ $("#list").addEventListener("click", e => {
   ls.set("trhy.spark", S.sparkObd);
   vykresliSeznam();
 });
-$("#btnRefresh").addEventListener("click", () => S.api ? aktualizujTed() : otevriNastaveni());
-window.addEventListener("hashchange", () => {
-  if (/[#&]nastaveni=/.test(location.hash)) { importOdkazu(); start(); return; }
-  vykresli();
-});
+$("#btnRefresh").addEventListener("click", () => aktualizujTed());
+window.addEventListener("hashchange", () => vykresli());
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { liveKlic = ""; vykresli(); });
 uzky.addEventListener("change", () => vykresliLive());
 $("#liveToggle").addEventListener("click", () => {
