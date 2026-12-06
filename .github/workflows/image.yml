@@ -1,0 +1,27 @@
+name: Obraz aktualizační úlohy
+
+on:
+  push:
+    branches: [cloudflare, main]
+    paths: [updater/**, .github/workflows/image.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: updater
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/trhy-update:latest
