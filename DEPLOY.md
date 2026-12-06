@@ -9,7 +9,7 @@
    cd updater && npm install
    R2_ACCOUNT_ID=… R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=… node migrace.mjs ../../trhy-data
    ```
-4. V `wrangler.jsonc` doplnit `routes` (vlastní doména, např. `trhy.<doména>`) a hodnoty `AZ_*`.
+4. V `wrangler.jsonc` je nastavená adresa `trhy.jkx.pro` (doména jkx.pro musí být v Cloudflare); doplnit hodnoty `AZ_*`.
 5. Tajné hodnoty: `npx wrangler secret put AZ_CLIENT_ID` a `AZ_CLIENT_SECRET`.
 6. `npx wrangler deploy`
 

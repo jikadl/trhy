@@ -12,8 +12,7 @@
   ],
   "workers_dev": false,
   "preview_urls": false,
-  // Vlastní doménu doplňte (doména musí být v Cloudflare), např. "trhy.vase-domena.cz":
-  // "routes": [{ "pattern": "trhy.vase-domena.cz", "custom_domain": true }],
+  "routes": [{ "pattern": "trhy.jkx.pro", "custom_domain": true }],
   "vars": {
     "ACCESS_TEAM": "",          // <tým>.cloudflareaccess.com -> jen <tým>
     "ACCESS_AUD": "",           // Application Audience (AUD) tag aplikace v Cloudflare Access
